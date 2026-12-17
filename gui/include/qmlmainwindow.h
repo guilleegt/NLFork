@@ -1,5 +1,7 @@
 #pragma once
 
+#include <QSettings>
+
 #include "streamsession.h"
 #include "settings.h"
 
@@ -59,6 +61,7 @@ class DeferredSwapThread;
 class QmlMainWindow : public QWindow
 {
     Q_OBJECT
+    Q_PROPERTY(bool veyraColor READ veyraColor WRITE setVeyraColor NOTIFY veyraColorChanged)
     Q_PROPERTY(bool hasVideo READ hasVideo NOTIFY hasVideoChanged)
     Q_PROPERTY(int droppedFrames READ droppedFrames NOTIFY droppedFramesChanged)
     Q_PROPERTY(bool keepVideo READ keepVideo WRITE setKeepVideo NOTIFY keepVideoChanged)
@@ -112,6 +115,8 @@ public:
     void setSettings(Settings *new_settings);
 
     bool hasVideo() const;
+    bool veyraColor() const { return veyra_color.loadRelaxed() != 0; }
+    void setVeyraColor(bool enabled);
     int droppedFrames() const;
     int renderHitchCount() const { return render_hitch_count; }
     // NLFork telemetry: per-interval counters, reset on read
@@ -192,6 +197,8 @@ signals:
     void zoomFactorChanged();
     void videoPresetChanged();
     void menuRequested();
+    void colorMenuRequested();
+    void veyraColorChanged();
     void directStreamChanged();
     void queueDepthAverageChanged();
     void pendingFrameAgeChanged();
@@ -524,6 +531,10 @@ private:
     // mpv-style shaders the user added, applied in order after the built-in upscaler.
     // Like the hooks above, these are only touched on the render thread.
     QList<const struct pl_hook *> custom_hooks;
+    // Veyra colour preset: the hooks belong to the render thread, the flag is shared.
+    const struct pl_hook *veyraHook(enum pl_color_transfer transfer);
+    const struct pl_hook *veyra_hooks[2] = {nullptr, nullptr};
+    QAtomicInteger<int> veyra_color{QSettings().value(QStringLiteral("veyra_color"), true).toBool() ? 1 : 0};
     QStringList loaded_custom_shaders;
     float loaded_fsr_sharpness = -1.0f;
     QAtomicInteger<int> shader_hooks_changed = 0;

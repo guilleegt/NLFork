@@ -114,6 +114,13 @@ Item {
         function onVisibilityChanged() { view.updateSeparateMenuGeometry() }
     }
 
+    VeyraColorMenu {
+        id: veyraMenu
+        popupType: view.useSeparateMenuWindow ? Popup.Window : Popup.Item
+        onOpened: view.grabInput(contentItem)
+        onClosed: view.releaseInput()
+    }
+
     QtObject {
         id: menuController
         property bool closing: false
@@ -1338,6 +1345,14 @@ Item {
             } else if (Chiaki.session) {
                 sessionLoading = !(Chiaki.settings.audioVideoDisabled & 0x02);
             }
+        }
+
+        function onColorMenuRequested() {
+            if (veyraMenu.opened)
+                veyraMenu.close();
+            else if (!menuController.open && !sessionPinDialog.opened && !sessionStopDialog.opened)
+                veyraMenu.open();
+            Chiaki.window.requestOverlayUpdate();
         }
 
         function onMenuRequested() {

@@ -9,6 +9,7 @@
 #include "pushfpsoutput.h"
 #include <QDir>
 #include <QDateTime>
+#include <QFile>
 #include <QFileInfo>
 
 #include <qpa/qplatformnativeinterface.h>
@@ -3060,6 +3061,8 @@ QmlMainWindow::~QmlMainWindow()
     for (const struct pl_hook *&hook : custom_hooks)
         pl_mpv_user_shader_destroy(&hook);
     custom_hooks.clear();
+    for (const struct pl_hook *&hook : veyra_hooks)
+        pl_mpv_user_shader_destroy(&hook);
     if (render_backend == RenderBackend::Vulkan) {
         pl_vulkan_destroy(&placebo_vulkan);
         pl_vk_inst_destroy(&placebo_vk_inst);
@@ -6342,6 +6345,33 @@ void QmlMainWindow::drainDeferredSwaps()
     finalizeDeferredPresentIfIdle();
 }
 
+void QmlMainWindow::setVeyraColor(bool enabled)
+{
+    if (enabled == veyraColor())
+        return;
+    veyra_color.storeRelaxed(enabled ? 1 : 0);
+    QSettings().setValue(QStringLiteral("veyra_color"), enabled);
+    emit veyraColorChanged();
+}
+
+const struct pl_hook *QmlMainWindow::veyraHook(enum pl_color_transfer transfer)
+{
+    if (!veyraColor())
+        return nullptr;
+    const int pq = transfer == PL_COLOR_TRC_PQ ? 1 : 0;
+    if (!veyra_hooks[pq]) {
+        QFile file(QStringLiteral(":/veyracolor.glsl"));
+        if (!file.open(QIODevice::ReadOnly))
+            return nullptr;
+        QByteArray source = file.readAll();
+        source.replace("__PQ__", pq ? "1" : "0");
+        veyra_hooks[pq] = pl_mpv_user_shader_parse(placeboGpu(), source.constData(), source.size());
+        if (!veyra_hooks[pq])
+            qCWarning(chiakiGui) << "Failed to load the Veyra colour shader";
+    }
+    return veyra_hooks[pq];
+}
+
 void QmlMainWindow::reloadShaderHooks()
 {
     if (!settings) {
@@ -6532,7 +6562,7 @@ void QmlMainWindow::sendPushFpsFrame(const struct pl_frame *source, struct pl_re
     params.background_transparency = 0.0f;
     params.hooks = nullptr;
     params.num_hooks = 0;
-    const struct pl_hook *hooks[1 + max_custom_shaders];
+    const struct pl_hook *hooks[2 + max_custom_shaders];
     int num_hooks = 0;
     if (src_w > 0.0f && src_h > 0.0f) {
         const float upscale_factor = qMin((target.crop.x1 - target.crop.x0) / src_w, (target.crop.y1 - target.crop.y0) / src_h);
@@ -6543,6 +6573,8 @@ void QmlMainWindow::sendPushFpsFrame(const struct pl_frame *source, struct pl_re
     for (const struct pl_hook *hook : std::as_const(custom_hooks))
         if (num_hooks < static_cast<int>(1 + max_custom_shaders))
             hooks[num_hooks++] = hook;
+    if (const struct pl_hook *veyra = veyraHook(source->color.transfer))
+        hooks[num_hooks++] = veyra;
     if (num_hooks > 0) {
         params.hooks = hooks;
         params.num_hooks = num_hooks;
@@ -8356,13 +8388,15 @@ void QmlMainWindow::render()
                                                fsr_hook, fsrcnnx_hook_8, fsrcnnx_hook_16);
         }
     }
-    const struct pl_hook *active_hooks[1 + max_custom_shaders];
+    const struct pl_hook *active_hooks[2 + max_custom_shaders];
     int num_active_hooks = 0;
     if (fsrcnnx_hook)
         active_hooks[num_active_hooks++] = fsrcnnx_hook;
     if (hint_frame) {
         for (const struct pl_hook *hook : std::as_const(custom_hooks))
             active_hooks[num_active_hooks++] = hook;
+        if (const struct pl_hook *veyra = veyraHook(hint_frame->color.transfer))
+            active_hooks[num_active_hooks++] = veyra;
     }
     if (num_active_hooks > 0) {
         params.hooks = active_hooks;
@@ -8509,6 +8543,12 @@ bool QmlMainWindow::handleShortcut(QKeyEvent *event)
 {
     if (event->modifiers() == Qt::NoModifier) {
         switch (event->key()) {
+        case Qt::Key_Insert:
+            if (!has_video)
+                return false;
+            if (!event->isAutoRepeat())
+                emit colorMenuRequested();
+            return true;
         case Qt::Key_F11:
             if (windowState() != Qt::WindowFullScreen)
                 fullscreenTime();
