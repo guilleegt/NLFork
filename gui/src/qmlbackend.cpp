@@ -297,7 +297,7 @@ QmlBackend::QmlBackend(Settings *settings, QmlMainWindow *window)
     qmlRegisterUncreatableType<StreamSession>(uri, 1, 0, "ChiakiSession", {});
     qmlRegisterUncreatableType<NLForkUpdater>(uri, 1, 0, "NLForkUpdater", {});
 
-    // NLFork: look for a newer release on GitHub shortly after start
+    // CobraPS5: look for a newer release on GitHub shortly after start
     nlfork_updater = new NLForkUpdater(this);
     QTimer::singleShot(4000, nlfork_updater, &NLForkUpdater::checkForUpdates);
 
@@ -1233,7 +1233,7 @@ void QmlBackend::createSession(const StreamSessionConnectInfo &connect_info)
                 setReconnectAttempt(0);
             }
             if (chiaki_quit_reason_is_error(reason)) {
-                QString m = tr("NLFork session has quit") + ":\n" + chiaki_quit_reason_string(reason);
+                QString m = tr("CobraPS5 session has quit") + ":\n" + chiaki_quit_reason_string(reason);
                 if (!reason_str.isEmpty())
                     m += "\n" + tr("Reason") + ": \"" + reason_str + "\"";
                 emit sessionError(tr("Session has quit"), m);
@@ -1304,7 +1304,7 @@ void QmlBackend::createSession(const StreamSessionConnectInfo &connect_info)
         if (session_for_connections->IsConnected()) {
             setDiscoveryEnabled(false);
             session_reached_stream = true;
-            // NLFork: on some PCs (seen with an HDR monitor) the picture stays black or soft until
+            // CobraPS5: on some PCs (seen with an HDR monitor) the picture stays black or soft until
             // the user switches away and back with Alt+Tab. Do that rebuild once by ourselves,
             // when the first pictures have arrived.
             QTimer::singleShot(3000, this, [this, session_for_connections]() {

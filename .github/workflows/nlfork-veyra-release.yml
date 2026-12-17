@@ -1,4 +1,4 @@
-name: NLFork Veyra release
+name: CobraPS5 release
 
 on:
   workflow_dispatch:
@@ -98,15 +98,15 @@ jobs:
           
       - name: Deploy chiaki-ng
         run: |
-          ./scripts/deploy-windows-msys2.sh chiaki-ng-Win build/gui/NLFork.exe "${{ github.workspace }}/build/third-party/cpp-steam-tools" /mingw64 gui/src/qml
+          ./scripts/deploy-windows-msys2.sh CobraPS5 build/gui/CobraPS5.exe "${{ github.workspace }}/build/third-party/cpp-steam-tools" /mingw64 gui/src/qml
 
       - name: Package chiaki-ng
         run: |
           CHIAKI_VERSION_MAJOR="$(grep 'CHIAKI_VERSION_MAJOR' CMakeLists.txt | grep -Eo '[0-9]+')"
           CHIAKI_VERSION_MINOR="$(grep 'CHIAKI_VERSION_MINOR' CMakeLists.txt | grep -Eo '[0-9]+')"
           CHIAKI_VERSION_PATCH="$(grep 'CHIAKI_VERSION_PATCH' CMakeLists.txt | grep -Eo '[0-9]+')"
-          RELEASE_PACKAGE_FILE="NLFork-Veyra-win_x64-portable.zip"
-          zip -r $RELEASE_PACKAGE_FILE chiaki-ng-Win
+          RELEASE_PACKAGE_FILE="CobraPS5-win_x64-portable.zip"
+          zip -r $RELEASE_PACKAGE_FILE CobraPS5
           echo "RELEASE_PACKAGE_PATH=${RELEASE_PACKAGE_FILE}" >> $GITHUB_ENV
 
       - name: Publish release
@@ -117,4 +117,4 @@ jobs:
           TAG="$GITHUB_REF_NAME"
           [ "$GITHUB_REF_TYPE" = tag ] || TAG="veyra-build-$GITHUB_RUN_NUMBER"
           gh release create "$TAG" "$RELEASE_PACKAGE_PATH" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "NLFork + Color de Veyra ($TAG)" --notes "Insert abre el menu de color. Color portado de Likely7/Veyra-NRVideo (GPL-3.0); NLFork es AGPL-3.0."
+            --title "CobraPS5 ($TAG)" --notes "Insert abre el menu de color. Color portado de Likely7/Veyra-NRVideo (GPL-3.0); NLFork es AGPL-3.0."

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Controls
 
 import org.streetpea.chiaking
@@ -7,47 +6,121 @@ import org.streetpea.chiaking
 Popup {
     id: menu
     anchors.centerIn: Overlay.overlay
-    width: 380
-    padding: 24
+    width: 420
+    height: 270
+    padding: 0
     modal: true
     focus: true
     closePolicy: Popup.CloseOnEscape
 
-    background: Rectangle {
-        radius: 16
-        color: "#f0141a24"
-        border.color: "#334a63"
+    readonly property bool active: Chiaki.window.veyraColor
+
+    enter: Transition {
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 180 }
+        NumberAnimation { property: "scale"; from: 0.8; to: 1; duration: 320; easing.type: Easing.OutBack }
+    }
+    exit: Transition {
+        NumberAnimation { property: "opacity"; to: 0; duration: 140 }
+        NumberAnimation { property: "scale"; to: 0.9; duration: 140 }
     }
 
-    contentItem: ColumnLayout {
-        spacing: 14
+    // Animated gradient frame
+    background: Rectangle {
+        radius: 24
+        property real shift: 0
+        NumberAnimation on shift { from: 0; to: 1; duration: 2400; loops: Animation.Infinite; running: menu.visible }
+        function wave(offset) {
+            const t = 0.5 + 0.5 * Math.sin((shift + offset) * 2 * Math.PI);
+            return Qt.rgba(0.55 + 0.45 * t, 0.05 + 0.45 * t * t, 0.25 * (1 - t) + 0.05, 1);
+        }
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: menu.background.wave(0.0) }
+            GradientStop { position: 0.5; color: menu.background.wave(0.33) }
+            GradientStop { position: 1.0; color: menu.background.wave(0.66) }
+        }
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 3
+            radius: 21
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#2a0a10" }
+                GradientStop { position: 1.0; color: "#080506" }
+            }
+        }
+    }
 
-        Label {
-            text: qsTr("Color")
-            font.pixelSize: 24
-            font.weight: Font.DemiBold
-            color: "white"
-        }
-        CheckBox {
-            id: check
-            focus: true
-            text: qsTr("Color de Veyra")
-            checked: Chiaki.window.veyraColor
-            onToggled: Chiaki.window.veyraColor = checked
-            Keys.onReturnPressed: { toggle(); toggled(); }
-        }
-        Label {
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            color: "#aab7c8"
-            text: check.checked
-                  ? qsTr("Exposición +1,00 · Contraste +6 · Luces -12 · Sombras +18 · Blancos +4 · Negros -2 · Intensidad +50 · Saturación +8 · Textura +100 · Eliminar neblina +100")
-                  : qsTr("Color original de NLFork.")
-        }
-        Label {
-            text: qsTr("Insert o Esc para cerrar")
-            font.pixelSize: 12
-            color: "#6f7f94"
+    contentItem: Item {
+        Column {
+            anchors.centerIn: parent
+            spacing: 18
+
+            Image {
+                anchors.horizontalCenter: parent.horizontalCenter
+                source: "qrc:/icons/nlfork.svg"
+                sourceSize: Qt.size(84, 84)
+            }
+
+            // Modern switch in place of a checkbox
+            AbstractButton {
+                id: toggleButton
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 340
+                height: 76
+                focus: true
+                checkable: true
+                checked: menu.active
+                onToggled: Chiaki.window.veyraColor = checked
+                Keys.onReturnPressed: { toggle(); toggled(); }
+                Accessible.name: "GTA VI Realista"
+
+                background: Rectangle {
+                    radius: 18
+                    color: toggleButton.hovered ? "#2bffffff" : "#18ffffff"
+                    border.width: 1
+                    border.color: menu.active ? "#ff3b4a" : "#3a2a2d"
+                    Behavior on color { ColorAnimation { duration: 150 } }
+                }
+                contentItem: Item {
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 20
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "GTA VI Realista"
+                        color: "white"
+                        font.pixelSize: 22
+                        font.bold: true
+                    }
+                    Rectangle {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 18
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 68
+                        height: 36
+                        radius: 18
+                        color: menu.active ? "#e8192c" : "#3a3335"
+                        Behavior on color { ColorAnimation { duration: 220 } }
+                        Rectangle {
+                            y: 4
+                            x: menu.active ? 36 : 4
+                            width: 28
+                            height: 28
+                            radius: 14
+                            color: "white"
+                            Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
+                        }
+                    }
+                }
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: menu.active ? "ACTIVADO" : "DESACTIVADO"
+                color: menu.active ? "#ff6a4a" : "#8f777a"
+                font.pixelSize: 14
+                font.bold: true
+                font.letterSpacing: 3
+            }
         }
     }
 }

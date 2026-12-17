@@ -5,7 +5,7 @@ import QtQuick.Controls.Material
 
 import org.streetpea.chiaking
 
-// NLFork home screen: console-style layout. Consoles are large tiles in a horizontal row, the
+// CobraPS5 home screen: console-style layout. Consoles are large tiles in a horizontal row, the
 // selected one is enlarged, and its details and actions are shown below it. Everything is plain
 // Qt Quick (no shader effects), so it stays light on the GPU.
 Pane {
@@ -48,7 +48,7 @@ Pane {
         {
             root.initialAsk = true;
             if(Chiaki.settings.addSteamShortcutAsk && (typeof Chiaki.createSteamShortcut === "function"))
-                root.showRemindDialog(qsTr("Official Steam artwork + controller layout"), qsTr("Would you like to either create a new non-Steam game for NLFork\nor update an existing non-Steam game with the official artwork and controller layout?") + "\n\n" + qsTr("(Note: If you select no now and want to do this later, click the button or press R3 from the main menu.)"), false, () => root.showSteamShortcutDialog(true));
+                root.showRemindDialog(qsTr("Official Steam artwork + controller layout"), qsTr("Would you like to either create a new non-Steam game for CobraPS5\nor update an existing non-Steam game with the official artwork and controller layout?") + "\n\n" + qsTr("(Note: If you select no now and want to do this later, click the button or press R3 from the main menu.)"), false, () => root.showSteamShortcutDialog(true));
             else if(Chiaki.settings.remotePlayAsk)
             {
                 if(!Chiaki.settings.psnRefreshToken || !Chiaki.settings.psnAuthToken || !Chiaki.settings.psnAuthTokenExpiry || !Chiaki.settings.psnAccountId)
@@ -179,19 +179,19 @@ Pane {
                 }
             }
 
-            // NLFork "Modo máximo" (also in Settings → Stream)
+            // CobraPS5 "Modo máximo" (also in Settings → Stream)
             PillButton {
                 highlighted: Chiaki.settings.maxQualityMode
                 text: Chiaki.settings.maxQualityMode ? qsTr("Max mode: on") : qsTr("Max mode: off")
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
-                ToolTip.text: qsTr("Full quality also over the internet, and NLFork ahead of Discord and other background apps")
+                ToolTip.text: qsTr("Full quality also over the internet, and CobraPS5 ahead of Discord and other background apps")
                 onClicked: Chiaki.settings.maxQualityMode = !Chiaki.settings.maxQualityMode
             }
 
             Item { Layout.fillWidth: true }
 
-            // NLFork: a newer version is on GitHub
+            // CobraPS5: a newer version is on GitHub
             PillButton {
                 visible: Chiaki.updater && Chiaki.updater.updateAvailable
                 highlighted: true
@@ -199,11 +199,11 @@ Pane {
                 icon.source: "qrc:/icons/add-24px.svg"
                 icon.width: 0
                 icon.height: 0
-                Material.accent: "#19c3ff"
+                Material.accent: "#ff3b4a"
                 onClicked: root.showUpdateDialog()
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
-                ToolTip.text: qsTr("A new version of NLFork is ready to install")
+                ToolTip.text: qsTr("A new version of CobraPS5 is ready to install")
 
                 Rectangle {
                     anchors { right: parent.right; top: parent.top; rightMargin: 4; topMargin: 6 }
@@ -377,11 +377,11 @@ Pane {
                 scale: delegate.highlighted ? 1.0 : 0.84
                 opacity: delegate.highlighted ? 1.0 : 0.75
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: delegate.highlighted ? "#25345f" : "#18213d" }
-                    GradientStop { position: 1.0; color: delegate.highlighted ? "#141c36" : "#0f1529" }
+                    GradientStop { position: 0.0; color: delegate.highlighted ? "#4d1a22" : "#1f1214" }
+                    GradientStop { position: 1.0; color: delegate.highlighted ? "#1c1012" : "#140b0d" }
                 }
                 border.width: delegate.highlighted ? 3 : 1
-                border.color: delegate.highlighted ? Material.accent : "#2a3558"
+                border.color: delegate.highlighted ? Material.accent : "#4a2027"
 
                 Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                 Behavior on opacity { NumberAnimation { duration: 150 } }
@@ -409,7 +409,7 @@ Pane {
                     width: 14
                     height: 14
                     radius: 7
-                    color: modelData.state == "ready" ? "#3ddc84" : (modelData.state == "standby" ? "#ffa726" : "#6b7699")
+                    color: modelData.state == "ready" ? "#3ddc84" : (modelData.state == "standby" ? "#ffa726" : "#8c7073")
                 }
 
                 Label {
@@ -604,6 +604,6 @@ Pane {
             margins: 24
         }
         opacity: 0.5
-        text: "NLFork " + Qt.application.version
+        text: "CobraPS5 " + Qt.application.version
     }
 }

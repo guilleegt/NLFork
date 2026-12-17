@@ -992,7 +992,7 @@ DialogView {
                     }
 
                     C.CheckBox {
-                        text: qsTr("In PushFPS choose Other app, then NLFork")
+                        text: qsTr("In PushFPS choose Other app, then CobraPS5")
                         checked: Chiaki.settings.pushFpsOutput
                         onToggled: Chiaki.settings.pushFpsOutput = checked
                     }
@@ -1665,7 +1665,7 @@ DialogView {
                             }
                         }
 
-                    // NLFork "Modo máximo"
+                    // CobraPS5 "Modo máximo"
                     Label {
                         Layout.alignment: Qt.AlignRight
                         Layout.topMargin: 16
@@ -1676,7 +1676,7 @@ DialogView {
                     C.CheckBox {
                         id: maxQualityModeCheck
                         Layout.topMargin: 16
-                        text: qsTr("Always full quality, NLFork first")
+                        text: qsTr("Always full quality, CobraPS5 first")
                         checked: Chiaki.settings.maxQualityMode
                         onToggled: Chiaki.settings.maxQualityMode = checked
                         lastInFocusChain: true
@@ -1688,7 +1688,7 @@ DialogView {
                         Layout.preferredWidth: 400
                         wrapMode: Text.Wrap
                         opacity: 0.75
-                        text: qsTr("Uses the Local column also when you connect over the internet (PSN), instead of the Remote one (720p by default). NLFork also runs ahead of Discord and other apps in the background: high CPU and GPU priority, no Windows power saving.")
+                        text: qsTr("Uses the Local column also when you connect over the internet (PSN), instead of the Remote one (720p by default). CobraPS5 also runs ahead of Discord and other apps in the background: high CPU and GPU priority, no Windows power saving.")
                     }
                     }
                 }
@@ -2736,7 +2736,7 @@ DialogView {
                             firstInFocusChain: true
                             text: qsTr("Controller buttons and touchpad…")
                             font.pixelSize: 18
-                            Material.background: visualFocus ? Material.accent : "#16305a"
+                            Material.background: visualFocus ? Material.accent : "#4a0f17"
                             onClicked: root.showControllerRemapDialog()
                         }
                         Label {
@@ -3250,7 +3250,7 @@ DialogView {
 
                     C.Button {
                         id: aboutButton
-                        text: qsTr("About NLFork")
+                        text: qsTr("About CobraPS5")
                         onClicked: aboutDialog.open()
                         Material.roundedScale: Material.SmallScale
                     }
@@ -3386,7 +3386,7 @@ DialogView {
             parent: Overlay.overlay
             x: Math.round((root.width - width) / 2)
             y: Math.round((root.height - height) / 2)
-            title: qsTr("About NLFork")
+            title: qsTr("About CobraPS5")
             modal: true
             standardButtons: Dialog.Ok
             Material.roundedScale: Material.MediumScale
@@ -3409,7 +3409,7 @@ DialogView {
                     Layout.preferredWidth: 400
                     verticalAlignment: Text.AlignTop
                     wrapMode: Text.Wrap
-                    text: "<h1>NLFork</h1> version %1 (based on chiaki-ng 1.10.1)
+                    text: "<h1>CobraPS5</h1> version %1 (based on NLFork and chiaki-ng 1.10.1)
                         <h2>Based on chiaki-ng</h2> by Street Pea
                         <h2>Fork of Chiaki</h2> by Florian Markl at version 2.1.1
 

@@ -17,7 +17,7 @@ enum
 };
 typedef LONG (APIENTRY *SetGpuPriorityFn)(HANDLE process, int priority);
 
-void NLForkApplyMaxPriority(bool enabled)
+void CobraPS5ApplyMaxPriority(bool enabled)
 {
 	HANDLE process = GetCurrentProcess();
 
@@ -25,7 +25,7 @@ void NLForkApplyMaxPriority(bool enabled)
 	const bool cpu_ok = SetPriorityClass(process, enabled ? HIGH_PRIORITY_CLASS : NORMAL_PRIORITY_CLASS) != 0;
 	const DWORD cpu_error = cpu_ok ? 0 : GetLastError();
 
-	// Power: with ControlMask set and StateMask 0, Windows never runs NLFork in its power saving
+	// Power: with ControlMask set and StateMask 0, Windows never runs CobraPS5 in its power saving
 	// mode (EcoQoS), even when another window is in front. ControlMask 0 hands it back to Windows.
 	PROCESS_POWER_THROTTLING_STATE throttling = {};
 	throttling.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
@@ -34,7 +34,7 @@ void NLForkApplyMaxPriority(bool enabled)
 	const bool power_ok = SetProcessInformation(process, ProcessPowerThrottling, &throttling, sizeof(throttling)) != 0;
 	const DWORD power_error = power_ok ? 0 : GetLastError();
 
-	// GPU: the graphics scheduler runs NLFork's decode and render work before other apps' work
+	// GPU: the graphics scheduler runs CobraPS5's decode and render work before other apps' work
 	bool gpu_ok = false;
 	LONG gpu_status = 0;
 	HMODULE gdi = GetModuleHandleW(L"gdi32.dll");
@@ -65,6 +65,6 @@ void NLForkApplyMaxPriority(bool enabled)
 
 #else
 
-void NLForkApplyMaxPriority(bool) {}
+void CobraPS5ApplyMaxPriority(bool) {}
 
 #endif

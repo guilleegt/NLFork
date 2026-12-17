@@ -8,7 +8,7 @@ import org.streetpea.chiaking
 
 import "controls" as C
 
-// NLFork: PS5-style update window. Shows what's new, then download -> verify -> install -> restart.
+// CobraPS5: PS5-style update window. Shows what's new, then download -> verify -> install -> restart.
 Item {
     id: updateDialog
     property bool open: false
@@ -68,14 +68,14 @@ Item {
         width: Math.min(parent.width - 80, 980)
         height: Math.min(parent.height - 80, 620)
         radius: 26
-        color: "#0e1630"
+        color: "#150a0c"
         border.color: Qt.rgba(1, 1, 1, 0.10)
         scale: updateDialog.open ? 1 : 0.94
         Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#13204a" }
-            GradientStop { position: 1.0; color: "#0a1024" }
+            GradientStop { position: 0.0; color: "#33090f" }
+            GradientStop { position: 1.0; color: "#0b0708" }
         }
 
         // Thin accent line along the top, like the PS5 system cards
@@ -85,8 +85,8 @@ Item {
             radius: 2
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "#00d4ff" }
-                GradientStop { position: 1.0; color: "#8a5cff" }
+                GradientStop { position: 0.0; color: "#ff4a55" }
+                GradientStop { position: 1.0; color: "#b3101f" }
             }
         }
 
@@ -108,8 +108,8 @@ Item {
                         anchors.fill: parent
                         radius: width / 2
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: "#00b4ff" }
-                            GradientStop { position: 1.0; color: "#7a4cff" }
+                            GradientStop { position: 0.0; color: "#ff2a3d" }
+                            GradientStop { position: 1.0; color: "#8f0d1a" }
                         }
                         SequentialAnimation on scale {
                             running: updateDialog.open && st === NLForkUpdater.Available
@@ -133,7 +133,7 @@ Item {
                     Label {
                         text: {
                             if (st === NLForkUpdater.Checking) return qsTr("Checking for updates…");
-                            if (st === NLForkUpdater.UpToDate) return qsTr("NLFork is up to date");
+                            if (st === NLForkUpdater.UpToDate) return qsTr("CobraPS5 is up to date");
                             if (st === NLForkUpdater.Error) return qsTr("The update didn't work");
                             return qsTr("Update available");
                         }
@@ -148,10 +148,10 @@ Item {
                                 return qsTr("Version %1").arg(updater.currentVersion);
                             if (st === NLForkUpdater.Error)
                                 return updater.errorString;
-                            return qsTr("NLFork %1 · you have %2").arg(updater.latestVersion).arg(updater.currentVersion);
+                            return qsTr("CobraPS5 %1 · you have %2").arg(updater.latestVersion).arg(updater.currentVersion);
                         }
                         font.pixelSize: 19
-                        color: st === NLForkUpdater.Error ? "#ffb340" : "#9fb4d9"
+                        color: st === NLForkUpdater.Error ? "#ffb340" : "#c9a6a9"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
@@ -177,7 +177,7 @@ Item {
                         textFormat: Text.MarkdownText
                         wrapMode: Text.WordWrap
                         font.pixelSize: 17
-                        color: "#dbe6ff"
+                        color: "#f7e3e4"
                         onLinkActivated: (link) => Qt.openUrlExternally(link)
                     }
                 }
@@ -238,7 +238,7 @@ Item {
                     visible: st === NLForkUpdater.Available
                     font.pixelSize: 19
                     font.bold: true
-                    Material.background: activeFocus ? "#00b4ff" : "#1673d1"
+                    Material.background: activeFocus ? "#ff2a3d" : "#a80f1f"
                     Material.foreground: "white"
                     onClicked: updater.installUpdate()
                 }
@@ -252,7 +252,7 @@ Item {
 
             Label {
                 anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
-                text: updater ? qsTr("Updating to NLFork %1").arg(updater.latestVersion) : ""
+                text: updater ? qsTr("Updating to CobraPS5 %1").arg(updater.latestVersion) : ""
                 font.pixelSize: 26
                 font.bold: true
                 color: "white"
@@ -298,7 +298,7 @@ Item {
                     layer.samples: 8
                     rotation: 0
                     ShapePath {
-                        strokeColor: "#19c3ff"
+                        strokeColor: "#ff3b4a"
                         strokeWidth: 12
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
@@ -336,10 +336,10 @@ Item {
                         return qsTr("Downloading… %1 MB of %2 MB").arg(formatMB(updater.receivedBytes)).arg(formatMB(updater.totalBytes));
                     if (st === NLForkUpdater.Verifying) return qsTr("Checking the download…");
                     if (st === NLForkUpdater.Installing) return qsTr("Installing…");
-                    return qsTr("Restarting NLFork…");
+                    return qsTr("Restarting CobraPS5…");
                 }
                 font.pixelSize: 21
-                color: "#cfe0ff"
+                color: "#f5d5d7"
             }
 
             // Step dots: download, verify, install, restart
@@ -355,7 +355,7 @@ Item {
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: 14; height: 14; radius: 7
-                            color: index < parent.stepIndex ? "#22d47b" : index === parent.stepIndex ? "#19c3ff" : Qt.rgba(1, 1, 1, 0.18)
+                            color: index < parent.stepIndex ? "#22d47b" : index === parent.stepIndex ? "#ff3b4a" : Qt.rgba(1, 1, 1, 0.18)
                             SequentialAnimation on opacity {
                                 running: index === stepCol.stepIndex && updateDialog.visible
                                 loops: Animation.Infinite
@@ -367,7 +367,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: modelData
                             font.pixelSize: 15
-                            color: index <= parent.stepIndex ? "#dbe6ff" : "#6f7d99"
+                            color: index <= parent.stepIndex ? "#f7e3e4" : "#8f777a"
                         }
                     }
                 }
@@ -386,9 +386,9 @@ Item {
 
             Label {
                 anchors { left: parent.left; bottom: parent.bottom }
-                text: qsTr("Don't turn off the PC. NLFork will open again by itself.")
+                text: qsTr("Don't turn off the PC. CobraPS5 will open again by itself.")
                 font.pixelSize: 15
-                color: "#7f8fb0"
+                color: "#a0878a"
             }
         }
     }

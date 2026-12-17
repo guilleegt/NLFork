@@ -210,7 +210,7 @@ void ControllerManager::SetButtonsByPos()
 }
 
 // ---------------------------------------------------------------------------------------------
-// NLFork button remapping
+// CobraPS5 button remapping
 // ---------------------------------------------------------------------------------------------
 
 // A button that is part of a combo waits this long before acting alone, so pressing the first

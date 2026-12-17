@@ -7,7 +7,7 @@ import org.streetpea.chiaking
 
 import "controls" as C
 
-// NLFork: remap any controller (Xbox, generic, pro pads with back buttons) to the PS5 buttons.
+// CobraPS5: remap any controller (Xbox, generic, pro pads with back buttons) to the PS5 buttons.
 // Each PS5 action can use one button or a combo of two; the touchpad press is one of them.
 DialogView {
     id: dialog
@@ -187,8 +187,8 @@ DialogView {
                                 lastInFocusChain: index === dialog.entries.length - 1
                                 text: (modelData.available ? "" : "⚠ ") + modelData.label + (modelData.custom ? "  ●" : "")
                                 font.capitalization: Font.MixedCase
-                                Material.background: activeFocus ? Material.accent : (modelData.available ? "#16233f" : "#3a2a0a")
-                                Material.foreground: modelData.binding === "" ? "#8a93a6" : (modelData.available ? "#ffffff" : "#ffb340")
+                                Material.background: activeFocus ? Material.accent : (modelData.available ? "#241012" : "#3a2a0a")
+                                Material.foreground: modelData.binding === "" ? "#a09294" : (modelData.available ? "#ffffff" : "#ffb340")
                                 ToolTip.visible: hovered && !modelData.available
                                 ToolTip.text: qsTr("Your controller doesn't have this button: pick another one")
                                 onClicked: dialog.startCapture(index)

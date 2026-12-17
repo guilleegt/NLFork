@@ -181,7 +181,7 @@ Rectangle {
             switch(Chiaki.connectState)
             {
                 case Chiaki.PsnConnectState.LinkingConsole:
-                    infoLabel.text = registOnly ? qsTr("Registering PlayStation console with NLFork ...") : qsTr("Linking NLFork with PlayStation console ...")
+                    infoLabel.text = registOnly ? qsTr("Registering PlayStation console with CobraPS5 ...") : qsTr("Linking CobraPS5 with PlayStation console ...")
                     view.allowClose = false
                     break
                 case Chiaki.PsnConnectState.RegisteringConsole:

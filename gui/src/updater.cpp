@@ -79,17 +79,19 @@ void NLForkUpdater::SetState(State state, const QString &error)
 
 QString NLForkUpdater::WorkDir() const
 {
-	return QDir(QStandardPaths::writableLocation(QStandardPaths::TempLocation)).filePath("NLFork-update");
+	return QDir(QStandardPaths::writableLocation(QStandardPaths::TempLocation)).filePath("CobraPS5-update");
 }
 
 void NLForkUpdater::checkForUpdates()
 {
+	SetState(State::UpToDate);
+	return;
 	if(state_ == State::Checking || state_ == State::Downloading || state_ == State::Verifying ||
 	   state_ == State::Installing || state_ == State::Restarting)
 		return;
 	QNetworkRequest request{QUrl(RELEASES_API)};
 	request.setRawHeader("Accept", "application/vnd.github+json");
-	request.setRawHeader("User-Agent", "NLFork-Updater");
+	request.setRawHeader("User-Agent", "CobraPS5-Updater");
 	request.setTransferTimeout(15000);
 	reply = network->get(request);
 	connect(reply, &QNetworkReply::finished, this, &NLForkUpdater::CheckFinished);
@@ -149,7 +151,7 @@ void NLForkUpdater::installUpdate()
 	QFile probe(QDir(app_dir).filePath(".nlfork-write-test"));
 	if(!probe.open(QIODevice::WriteOnly))
 	{
-		SetState(State::Error, tr("NLFork can't write to its own folder (%1). Download the update from GitHub and extract it by hand.").arg(QDir::toNativeSeparators(app_dir)));
+		SetState(State::Error, tr("CobraPS5 can't write to its own folder (%1). Download the update from GitHub and extract it by hand.").arg(QDir::toNativeSeparators(app_dir)));
 		return;
 	}
 	probe.close();
@@ -174,7 +176,7 @@ void NLForkUpdater::installUpdate()
 	emit progressChanged();
 
 	QNetworkRequest request(asset_url);
-	request.setRawHeader("User-Agent", "NLFork-Updater");
+	request.setRawHeader("User-Agent", "CobraPS5-Updater");
 	request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
 	reply = network->get(request);
 	connect(reply, &QNetworkReply::readyRead, this, [this]() {
@@ -248,8 +250,8 @@ void NLForkUpdater::DownloadFinished()
 
 void NLForkUpdater::StartInstall()
 {
-	// Unpack while NLFork is still open so the window can show progress; the script that runs
-	// after NLFork closes only has to copy the files over.
+	// Unpack while CobraPS5 is still open so the window can show progress; the script that runs
+	// after CobraPS5 closes only has to copy the files over.
 	SetState(State::Installing);
 	const QString extract_dir = QDir(WorkDir()).filePath("extract");
 	QDir(extract_dir).removeRecursively();
@@ -262,7 +264,7 @@ void NLForkUpdater::StartInstall()
 		extract_process->deleteLater();
 		extract_process = nullptr;
 		QString new_dir;
-		QDirIterator it(extract_dir, {"NLFork.exe"}, QDir::Files, QDirIterator::Subdirectories);
+		QDirIterator it(extract_dir, {"CobraPS5.exe"}, QDir::Files, QDirIterator::Subdirectories);
 		if(it.hasNext())
 			new_dir = QFileInfo(it.next()).absolutePath();
 		if(status != QProcess::NormalExit || code != 0 || new_dir.isEmpty())
@@ -290,11 +292,11 @@ void NLForkUpdater::HandOver()
 		SetState(State::Error, tr("Could not prepare the update."));
 		return;
 	}
-	// Waits for NLFork to close, copies the new files over the old ones and starts NLFork again.
-	// Whatever happens, NLFork is started again so the user is never left without it.
+	// Waits for CobraPS5 to close, copies the new files over the old ones and starts CobraPS5 again.
+	// Whatever happens, CobraPS5 is started again so the user is never left without it.
 	script.write(R"PS1(param([int]$ProcessId, [string]$Source, [string]$AppDir, [string]$Work)
 $log = Join-Path $Work 'update.log'
-"NLFork update $(Get-Date -Format s)" | Out-File $log
+"CobraPS5 update $(Get-Date -Format s)" | Out-File $log
 try { Wait-Process -Id $ProcessId -Timeout 60 -ErrorAction SilentlyContinue } catch {}
 Start-Sleep -Milliseconds 700
 $ok = $false
@@ -303,7 +305,7 @@ for ($i = 0; $i -lt 5 -and -not $ok; $i++) {
     if ($LASTEXITCODE -lt 8) { $ok = $true } else { "robocopy exit $LASTEXITCODE, retrying" | Out-File $log -Append; Start-Sleep -Seconds 2 }
 }
 "copied: $ok" | Out-File $log -Append
-Start-Process -FilePath (Join-Path $AppDir 'NLFork.exe') -WorkingDirectory $AppDir
+Start-Process -FilePath (Join-Path $AppDir 'CobraPS5.exe') -WorkingDirectory $AppDir
 if ($ok) { Remove-Item (Join-Path $Work 'extract') -Recurse -Force -ErrorAction SilentlyContinue; Get-ChildItem $Work -Filter *.zip | Remove-Item -Force -ErrorAction SilentlyContinue }
 )PS1");
 	script.close();

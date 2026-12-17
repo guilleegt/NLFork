@@ -377,7 +377,7 @@ Item {
                         }
                         text: parent.visible ? Chiaki.window.queueDepthAverage.toFixed(1) : ""
                         font.bold: true
-                        color: "#90caf9"
+                        color: "#ff8a90"
                         font.pixelSize: 18
                     }
                 }
@@ -399,7 +399,7 @@ Item {
                         }
                         text: parent.visible ? qsTr("%1 ms").arg((Chiaki.window.pendingFrameAge * 1000.0).toFixed(0)) : ""
                         font.bold: true
-                        color: "#90caf9"
+                        color: "#ff8a90"
                         font.pixelSize: 18
                     }
                 }
@@ -842,7 +842,7 @@ Item {
                 text: {
                     if (!Chiaki.session)
                         return "";
-                    // NLFork: what was asked of the console (resolution, fps, bitrate, Local or Internet)
+                    // CobraPS5: what was asked of the console (resolution, fps, bitrate, Local or Internet)
                     var info = Chiaki.session.streamInfo ? "<br><small>" + Chiaki.session.streamInfo + "</small>" : "";
                     if (Chiaki.session.connected)
                         return qsTr("Connected to <b>%1</b>").arg(Chiaki.settings.streamerMode ? "hidden" : Chiaki.session.host) + info;

@@ -1,4 +1,4 @@
-// NLFork: PushFPS Frame Input sender, see pushfpsoutput.h. The protocol (version 1) is described in
+// CobraPS5: PushFPS Frame Input sender, see pushfpsoutput.h. The protocol (version 1) is described in
 // include/pushfps/FrameInput.h (MIT, from PushFPS): a named file mapping with a 4096-byte header and
 // three pixel slots, a seqlock per slot, and an auto-reset event signalled for every new frame.
 #include "pushfpsoutput.h"

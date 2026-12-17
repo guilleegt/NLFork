@@ -11,11 +11,11 @@ Item {
     property bool initialAsk: false
     readonly property bool preferSeparateStreamSettingsWindows: Chiaki.window.runtimeRendererBackend === 1 && Chiaki.session
     property bool useSeparateStreamSettingsWindows: false
-    // NLFork theme: deep blue surfaces instead of Material's default grey and lavender bars
+    // CobraPS5 theme: deep blue surfaces instead of Material's default grey and lavender bars
     Material.theme: Material.Dark
-    Material.accent: "#00a7ff"
-    Material.primary: "#111a33"
-    Material.background: "#0b1124"
+    Material.accent: "#e8192c"
+    Material.primary: "#1a0b0d"
+    Material.background: "#0d0a0b"
 
     function controllerButton(name) {
         let type = "deck";
@@ -88,7 +88,7 @@ Item {
         }
     }
 
-    // NLFork: Controller (button remap) window over the stream
+    // CobraPS5: Controller (button remap) window over the stream
     function openControllerRemap() {
         if(placeboSettingsRect.opacity || displaySettingsRect.opacity || colorMappingSettingsRect.opacity || controllerRemapRect.opacity)
             closeDialog();
@@ -109,7 +109,7 @@ Item {
         stack.push(controllerRemapDialogComponent);
     }
 
-    // NLFork updater window (PS5-style). Opens by itself once per run when a new version shows up.
+    // CobraPS5 updater window (PS5-style). Opens by itself once per run when a new version shows up.
     property bool updatePromptShown: false
     function showUpdateDialog() {
         updateDialog.show();
@@ -219,7 +219,7 @@ Item {
 
     function showRendererFallbackDialog(reason) {
         showInfoDialog(qsTr("Renderer Fallback"),
-                       qsTr("Vulkan renderer is unavailable and NLFork switched to OpenGL.\n\nReason: %1").arg(reason));
+                       qsTr("Vulkan renderer is unavailable and CobraPS5 switched to OpenGL.\n\nReason: %1").arg(reason));
     }
 
     function showRemindDialog(title, text, remotePlay, callback) {

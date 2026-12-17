@@ -181,10 +181,10 @@ public:
         valueFont.setPixelSize(18);
         valueFont.setBold(true);
 
-        bitrateRow = makeRow(tr("Mbps"), QColor(QStringLiteral("#00a7ff")), titleFont, valueFont, bitrateValue);
+        bitrateRow = makeRow(tr("Mbps"), QColor(QStringLiteral("#e8192c")), titleFont, valueFont, bitrateValue);
         pingRow = makeRow(tr("ping"), QColor(QStringLiteral("#a5d6a7")), titleFont, valueFont, pingValue);
-        queueRow = makeRow(tr("queue depth avg"), QColor(QStringLiteral("#90caf9")), titleFont, valueFont, queueDepthValue);
-        pendingRow = makeRow(tr("pending frame age"), QColor(QStringLiteral("#90caf9")), titleFont, valueFont, pendingAgeValue);
+        queueRow = makeRow(tr("queue depth avg"), QColor(QStringLiteral("#ff8a90")), titleFont, valueFont, queueDepthValue);
+        pendingRow = makeRow(tr("pending frame age"), QColor(QStringLiteral("#ff8a90")), titleFont, valueFont, pendingAgeValue);
         packetLossRow = makeRow(tr("packet loss"), QColor(QStringLiteral("#ef9a9a")), titleFont, valueFont, packetLossValue);
         droppedFramesRow = makeRow(tr("dropped frames"), QColor(QStringLiteral("#ef9a9a")), titleFont, valueFont, droppedFramesValue);
         lostFramesRow = makeRow(tr("lost frames"), QColor(QStringLiteral("#ef9a9a")), titleFont, valueFont, lostFramesValue);
@@ -342,7 +342,7 @@ private:
     QLabel *lostFramesValue = nullptr;
 };
 
-// NLFork: writes one CSV row per second while a stream session is open, so a session can be
+// CobraPS5: writes one CSV row per second while a stream session is open, so a session can be
 // followed live (tail the file) and analysed afterwards. Files go to <log dir>/telemetry and
 // only the newest ones are kept. Set NLFORK_TELEMETRY=0 to turn it off.
 class SessionTelemetry final : public QObject
@@ -382,7 +382,7 @@ private:
             .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd_HH-mm-ss"))));
         if (!file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate))
             return;
-        write(QStringLiteral("# NLFork %1 telemetry, host %2, started %3\n")
+        write(QStringLiteral("# CobraPS5 %1 telemetry, host %2, started %3\n")
             .arg(QCoreApplication::applicationVersion(), session->GetHost(),
                  QDateTime::currentDateTime().toString(Qt::ISODate)));
         write(QStringLiteral("time,elapsed_s,connected,width,height,fps,bitrate_mbps,packet_loss_pct,rtt_ms,"
@@ -486,7 +486,7 @@ private:
     int base_controller = 0;
 };
 
-// NLFork: finishes PushFPS frames off the render thread. The render thread renders the picture and
+// CobraPS5: finishes PushFPS frames off the render thread. The render thread renders the picture and
 // starts an asynchronous GPU download into a host-mapped buffer; this thread waits for that copy,
 // moves the pixels into the PushFPS channel and frees the buffer. Needs a thread-safe pl_gpu
 // (Vulkan); OpenGL keeps the synchronous path.
@@ -558,7 +558,7 @@ protected:
                     std::memcpy(dst, job.buf->data, static_cast<size_t>(job.width) * static_cast<size_t>(job.height) * 4u);
                     output->commitFrame(job.arrival_100ns, job.discontinuity, job.content_100ns);
                     sent = true;
-                    // How long NLFork held the picture: decoded -> handed to PushFPS
+                    // How long CobraPS5 held the picture: decoded -> handed to PushFPS
                     if (job.arrival_100ns > 0) {
                         const qint64 held_us = (PushFpsOutput::nowTimestamp100ns() - job.arrival_100ns) / 10;
                         if (held_us >= 0 && held_us < 1000000) {
@@ -3333,9 +3333,9 @@ void QmlMainWindow::setSettings(Settings *new_settings)
     QString profile = settings->GetCurrentProfile();
     qCCritical(chiakiGui) << "Current Profile: " << profile;
     if(profile.isEmpty())
-        QGuiApplication::setApplicationDisplayName("NLFork");
+        QGuiApplication::setApplicationDisplayName("CobraPS5");
     else
-        QGuiApplication::setApplicationDisplayName(QString("NLFork:%1").arg(profile));
+        QGuiApplication::setApplicationDisplayName(QString("CobraPS5:%1").arg(profile));
     this->setTitle(QGuiApplication::applicationDisplayName());
 }
 
@@ -5422,7 +5422,7 @@ void QmlMainWindow::init(Settings *settings, bool exit_app_on_stream_exit)
             // The last launch closed before Vulkan showed a frame, which is how a crash inside the
             // Vulkan driver or a third-party Vulkan layer looks; keep OpenGL until switched back
             settings->SetRenderBackend(RenderBackend::OpenGL);
-            fallbackToOpenGL(tr("NLFork closed while starting Vulkan last time, so it now uses OpenGL. "
+            fallbackToOpenGL(tr("CobraPS5 closed while starting Vulkan last time, so it now uses OpenGL. "
                                 "You can switch back under Settings > Video > Renderer Backend."));
             goto renderer_backend_ready;
         }
@@ -6467,7 +6467,7 @@ void QmlMainWindow::sendPushFpsFrame(const struct pl_frame *source, struct pl_re
     if (!pushfps_output->isOpen()) {
         if (pushfps_open_retry_us > 0 && begin_us < pushfps_open_retry_us)
             return;
-        if (!pushfps_output->open(fps, 1, "NLFork")) {
+        if (!pushfps_output->open(fps, 1, "CobraPS5")) {
             qCWarning(chiakiGui) << "[pushfps] could not create the PushFPS channel; retrying in 5 s";
             pushfps_open_retry_us = begin_us + 5000000;
             return;
@@ -6839,7 +6839,7 @@ void QmlMainWindow::createSwapchain()
             if (surface_renderable && failures >= 60 && failure_duration_us >= 3000000) {
                 handleVulkanRendererFallback(
                     tr("Vulkan renderer stalled"),
-                    tr("The Vulkan surface could not recover. NLFork will relaunch with OpenGL for this run only."),
+                    tr("The Vulkan surface could not recover. CobraPS5 will relaunch with OpenGL for this run only."),
                     tr("Vulkan surface creation failed repeatedly while the window was visible. OpenGL is being used for this launch only."));
             } else {
                 swapchain_recreate_pending.storeRelease(1);
@@ -7237,7 +7237,7 @@ void QmlMainWindow::handleVulkanDeviceLost(const QString &reason)
 {
     handleVulkanRendererFallback(
         tr("Vulkan device lost"),
-        tr("The Vulkan renderer stopped responding. NLFork will relaunch with OpenGL for this run only.\n\nReason: %1").arg(reason),
+        tr("The Vulkan renderer stopped responding. CobraPS5 will relaunch with OpenGL for this run only.\n\nReason: %1").arg(reason),
         tr("Vulkan device was lost. OpenGL is being used for this launch only. Reason: %1").arg(reason));
 }
 
@@ -7394,7 +7394,7 @@ void QmlMainWindow::render()
         }
     } render_guard(this, render_active, render_entry_us);
 
-    // NLFork: stop the PushFPS output as soon as it is switched off or the stream ends
+    // CobraPS5: stop the PushFPS output as soon as it is switched off or the stream ends
     if (pushfps_output && pushfps_output->isOpen() &&
         (pushfps_output_enabled.loadAcquire() == 0 || stream_session_active.loadAcquire() == 0))
         closePushFpsOutput();
@@ -7859,7 +7859,7 @@ void QmlMainWindow::render()
             if (surface_renderable && failures >= 60 && failure_duration_us >= 3000000) {
                 handleVulkanRendererFallback(
                     tr("Vulkan renderer stalled"),
-                    tr("The Vulkan swapchain could not recover. NLFork will relaunch with OpenGL for this run only."),
+                    tr("The Vulkan swapchain could not recover. CobraPS5 will relaunch with OpenGL for this run only."),
                     tr("Vulkan swapchain failed repeatedly while the window was visible. OpenGL is being used for this launch only."));
             } else {
                 swapchain_recreate_pending.storeRelease(1);
@@ -8494,7 +8494,7 @@ void QmlMainWindow::render()
     }
     close_started_frame(true);
 
-    // NLFork: the same stream picture for PushFPS, once per new picture (never a mixed or held one)
+    // CobraPS5: the same stream picture for PushFPS, once per new picture (never a mixed or held one)
     if (pushfps_output_enabled.loadAcquire() != 0 && stream_active) {
         const struct pl_frame *pushfps_source = nullptr;
         double pushfps_pts = -1.0;
