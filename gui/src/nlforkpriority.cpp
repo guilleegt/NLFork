@@ -17,7 +17,7 @@ enum
 };
 typedef LONG (APIENTRY *SetGpuPriorityFn)(HANDLE process, int priority);
 
-void CobraPS5ApplyMaxPriority(bool enabled)
+void NLForkApplyMaxPriority(bool enabled)
 {
 	HANDLE process = GetCurrentProcess();
 
@@ -65,6 +65,6 @@ void CobraPS5ApplyMaxPriority(bool enabled)
 
 #else
 
-void CobraPS5ApplyMaxPriority(bool) {}
+void NLForkApplyMaxPriority(bool) {}
 
 #endif

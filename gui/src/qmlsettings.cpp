@@ -71,7 +71,7 @@ QmlSettings::QmlSettings(Settings *settings, QObject *parent)
 
     // CobraPS5 "Modo máximo" stays on across restarts
     if (settings->GetMaxQualityMode())
-        CobraPS5ApplyMaxPriority(true);
+        NLForkApplyMaxPriority(true);
 }
 
 bool QmlSettings::remotePlayAsk() const
@@ -137,7 +137,7 @@ bool QmlSettings::maxQualityMode() const
 void QmlSettings::setMaxQualityMode(bool enabled)
 {
     settings->SetMaxQualityMode(enabled);
-    CobraPS5ApplyMaxPriority(enabled);
+    NLForkApplyMaxPriority(enabled);
     emit maxQualityModeChanged();
 }
 
@@ -1951,7 +1951,7 @@ void QmlSettings::refreshAllKeys()
     emit startMicUnmutedChanged();
     emit showStreamStatsChanged();
     emit autoReconnectChanged();
-    CobraPS5ApplyMaxPriority(settings->GetMaxQualityMode());
+    NLForkApplyMaxPriority(settings->GetMaxQualityMode());
     emit maxQualityModeChanged();
     emit streamerModeChanged();
     emit pushFpsOutputChanged();
