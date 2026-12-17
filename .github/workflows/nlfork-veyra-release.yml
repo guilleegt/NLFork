@@ -98,7 +98,7 @@ jobs:
           
       - name: Deploy chiaki-ng
         run: |
-          ./scripts/deploy-windows-msys2.sh chiaki-ng-Win build/gui/chiaki.exe "${{ github.workspace }}/build/third-party/cpp-steam-tools" /mingw64 gui/src/qml
+          ./scripts/deploy-windows-msys2.sh chiaki-ng-Win build/gui/NLFork.exe "${{ github.workspace }}/build/third-party/cpp-steam-tools" /mingw64 gui/src/qml
 
       - name: Package chiaki-ng
         run: |
