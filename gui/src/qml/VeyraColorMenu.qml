@@ -7,7 +7,7 @@ Popup {
     id: menu
     anchors.centerIn: Overlay.overlay
     width: 420
-    height: 270
+    height: 330
     padding: 0
     modal: true
     focus: true
@@ -23,6 +23,57 @@ Popup {
         NumberAnimation { property: "opacity"; to: 0; duration: 140 }
         NumberAnimation { property: "scale"; to: 0.9; duration: 140 }
     }
+
+    component ModernSwitch: AbstractButton {
+                id: toggleButton
+                property string label
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 340
+                height: 76
+                checkable: true
+                property bool on: false
+                checked: on
+                Keys.onReturnPressed: { toggle(); toggled(); }
+                Accessible.name: label
+
+                background: Rectangle {
+                    radius: 18
+                    color: toggleButton.hovered ? "#2bffffff" : "#18ffffff"
+                    border.width: 1
+                    border.color: toggleButton.on ? "#ff3b4a" : "#3a2a2d"
+                    Behavior on color { ColorAnimation { duration: 150 } }
+                }
+                contentItem: Item {
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 20
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: toggleButton.label
+                        color: "white"
+                        font.pixelSize: 22
+                        font.bold: true
+                    }
+                    Rectangle {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 18
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 68
+                        height: 36
+                        radius: 18
+                        color: toggleButton.on ? "#e8192c" : "#3a3335"
+                        Behavior on color { ColorAnimation { duration: 220 } }
+                        Rectangle {
+                            y: 4
+                            x: toggleButton.on ? 36 : 4
+                            width: 28
+                            height: 28
+                            radius: 14
+                            color: "white"
+                            Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
+                        }
+                    }
+                }
+            }
 
     // Animated gradient frame
     background: Rectangle {
@@ -61,66 +112,23 @@ Popup {
                 sourceSize: Qt.size(84, 84)
             }
 
-            // Modern switch in place of a checkbox
-            AbstractButton {
-                id: toggleButton
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 340
-                height: 76
+            ModernSwitch {
+                id: colorSwitch
+                label: "GTA VI Realista"
+                on: menu.active
                 focus: true
-                checkable: true
-                checked: menu.active
                 onToggled: Chiaki.window.veyraColor = checked
-                Keys.onReturnPressed: { toggle(); toggled(); }
-                Accessible.name: "GTA VI Realista"
-
-                background: Rectangle {
-                    radius: 18
-                    color: toggleButton.hovered ? "#2bffffff" : "#18ffffff"
-                    border.width: 1
-                    border.color: menu.active ? "#ff3b4a" : "#3a2a2d"
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                }
-                contentItem: Item {
-                    Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 20
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "GTA VI Realista"
-                        color: "white"
-                        font.pixelSize: 22
-                        font.bold: true
-                    }
-                    Rectangle {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 18
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 68
-                        height: 36
-                        radius: 18
-                        color: menu.active ? "#e8192c" : "#3a3335"
-                        Behavior on color { ColorAnimation { duration: 220 } }
-                        Rectangle {
-                            y: 4
-                            x: menu.active ? 36 : 4
-                            width: 28
-                            height: 28
-                            radius: 14
-                            color: "white"
-                            Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
-                        }
-                    }
-                }
+                KeyNavigation.down: lockSwitch
+            }
+            ModernSwitch {
+                id: lockSwitch
+                label: "Bloquear Mando"
+                on: Chiaki.window.padLocked
+                onToggled: Chiaki.window.padLocked = checked
+                KeyNavigation.up: colorSwitch
             }
 
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: menu.active ? "ACTIVADO" : "DESACTIVADO"
-                color: menu.active ? "#ff6a4a" : "#8f777a"
-                font.pixelSize: 14
-                font.bold: true
-                font.letterSpacing: 3
-            }
+
         }
     }
 }

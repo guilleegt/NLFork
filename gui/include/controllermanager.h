@@ -37,6 +37,21 @@ class ControllerManager : public QObject
 {
 	Q_OBJECT
 
+	public:
+		// "Bloquear Mando": the controllers stay connected but the app ignores what they send
+		bool InputLocked() const { return input_locked; }
+		void SetInputLocked(bool locked)
+		{
+			if(locked == input_locked)
+				return;
+			input_locked = locked;
+			emit InputLockedChanged();
+		}
+	signals:
+		void InputLockedChanged();
+	private:
+		bool input_locked = false;
+
 	friend class Controller;
 
 	private:

@@ -62,6 +62,7 @@ class QmlMainWindow : public QWindow
 {
     Q_OBJECT
     Q_PROPERTY(bool veyraColor READ veyraColor WRITE setVeyraColor NOTIFY veyraColorChanged)
+    Q_PROPERTY(bool padLocked READ padLocked WRITE setPadLocked NOTIFY padLockedChanged)
     Q_PROPERTY(bool hasVideo READ hasVideo NOTIFY hasVideoChanged)
     Q_PROPERTY(int droppedFrames READ droppedFrames NOTIFY droppedFramesChanged)
     Q_PROPERTY(bool keepVideo READ keepVideo WRITE setKeepVideo NOTIFY keepVideoChanged)
@@ -115,6 +116,8 @@ public:
     void setSettings(Settings *new_settings);
 
     bool hasVideo() const;
+    bool padLocked() const;
+    void setPadLocked(bool locked);
     bool veyraColor() const { return veyra_color.loadRelaxed() != 0; }
     void setVeyraColor(bool enabled);
     int droppedFrames() const;
@@ -199,6 +202,7 @@ signals:
     void menuRequested();
     void colorMenuRequested();
     void veyraColorChanged();
+    void padLockedChanged();
     void directStreamChanged();
     void queueDepthAverageChanged();
     void pendingFrameAgeChanged();

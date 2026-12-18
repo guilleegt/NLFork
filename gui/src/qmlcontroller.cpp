@@ -40,6 +40,11 @@ QmlController::QmlController(Controller *c, uint32_t shortcut, QObject *t, QObje
     });
 
     connect(controller, &Controller::StateChanged, this, [this]() {
+        if (ControllerManager::GetInstance()->InputLocked()) {
+            repeat_timer->stop();
+            old_buttons = 0;
+            return;
+        }
         auto state = controller->GetState();
         auto buttons = state.buttons;
 

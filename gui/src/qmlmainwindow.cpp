@@ -10,6 +10,7 @@
 #include <QDir>
 #include <QDateTime>
 #include <QFile>
+#include "controllermanager.h"
 #include <QFileInfo>
 
 #include <qpa/qplatformnativeinterface.h>
@@ -5627,6 +5628,7 @@ renderer_backend_ready:
     updatePushFpsOutput();
 
     backend = new QmlBackend(settings, this);
+    connect(ControllerManager::GetInstance(), &ControllerManager::InputLockedChanged, this, &QmlMainWindow::padLockedChanged);
     stats_overlay_widget = new StatsOverlayWidget(this, backend);
     session_telemetry = new SessionTelemetry(this, backend);
     connect(backend, &QmlBackend::sessionChanged, this, [this, exit_app_on_stream_exit](StreamSession *s) {
@@ -6343,6 +6345,16 @@ void QmlMainWindow::drainDeferredSwaps()
     if (deferred_swap_thread)
         deferred_swap_thread->drain();
     finalizeDeferredPresentIfIdle();
+}
+
+bool QmlMainWindow::padLocked() const
+{
+    return ControllerManager::GetInstance()->InputLocked();
+}
+
+void QmlMainWindow::setPadLocked(bool locked)
+{
+    ControllerManager::GetInstance()->SetInputLocked(locked);
 }
 
 void QmlMainWindow::setVeyraColor(bool enabled)

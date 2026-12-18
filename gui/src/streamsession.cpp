@@ -529,6 +529,8 @@ StreamSession::StreamSession(const StreamSessionConnectInfo &connect_info, QObje
 	}
 
 	chiaki_controller_state_set_idle(&keyboard_state);
+	// release every held button on the console as soon as the lock changes
+	connect(ControllerManager::GetInstance(), &ControllerManager::InputLockedChanged, this, &StreamSession::SendFeedbackState);
 	chiaki_controller_state_set_idle(&touch_state);
 	touch_tracker=QMap<int, uint8_t>();
 	mouse_touch_id=-1;
@@ -729,6 +731,8 @@ StreamSession::StreamSession(const StreamSessionConnectInfo &connect_info, QObje
 
 StreamSession::~StreamSession()
 {
+	// never leave the controller locked once the stream is over
+	ControllerManager::GetInstance()->SetInputLocked(false);
 	mic_active.storeRelaxed(false);
 	StopAudioOutDrainThread();
 	if(audio_out)
@@ -1208,7 +1212,10 @@ void StreamSession::UpdateGamepads()
 			}
 			CHIAKI_LOGI(log.GetChiakiLog(), "Controller %d opened: \"%s\"", controller_id, controller->GetName().toLocal8Bit().constData());
 			connect(controller, &Controller::StateChanged, this, &StreamSession::SendFeedbackState);
-			connect(controller, &Controller::MicButtonPush, this, &StreamSession::ToggleMute);
+			connect(controller, &Controller::MicButtonPush, this, [this]() {
+				if(!ControllerManager::GetInstance()->InputLocked())
+					ToggleMute();
+			});
 			controllers[controller_id] = controller;
 			if(controller->IsHandheld())
 			{
@@ -1290,8 +1297,11 @@ void StreamSession::DpadSendFeedbackState()
 	state = setsu_state;
 #endif
 
+	const bool pad_locked = ControllerManager::GetInstance()->InputLocked();
 	for(auto controller : controllers)
 	{
+		if(pad_locked)
+			break;
 		auto controller_state = controller->GetState();
 		chiaki_controller_state_or(&state, &state, &controller_state);
 	}
