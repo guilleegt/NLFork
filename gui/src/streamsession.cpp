@@ -1356,8 +1356,11 @@ void StreamSession::SendFeedbackState()
 	state = setsu_state;
 #endif
 
+	const bool pad_locked = ControllerManager::GetInstance()->InputLocked();
 	for(auto controller : controllers)
 	{
+		if(pad_locked)
+			break;
 		auto controller_state = controller->GetState();
 		chiaki_controller_state_or(&state, &state, &controller_state);
 	}
