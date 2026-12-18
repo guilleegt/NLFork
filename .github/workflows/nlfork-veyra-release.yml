@@ -35,7 +35,6 @@ jobs:
             cmake:p
             curl:p
             fast_float:p
-            fftw:p
             json-c:p
             libevent:p
             lcms2:p
@@ -63,6 +62,9 @@ jobs:
             vulkan:p
             vulkan-headers:p
             
+      - name: Install fftw (removed from the MINGW64 package database)
+        shell: msys2 {0}
+        run: pacman -U --noconfirm --needed https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-fftw-3.3.11-2-any.pkg.tar.zst
       - name: Install python protobuf and zip
         run: |
           pip install protobuf
